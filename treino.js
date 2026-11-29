@@ -1,12 +1,12 @@
 // Treino modelo do Desafio (fonte: CRM/DESAFIO DEZ - TREINO MODELO (26-11).md)
 window.TREINO = {
-  aviso: 'Treino igual pro grupo, não é individual. Dor, lesão, hérnia, joelho, coluna, coração, pressão alta ou tratamento: fala com teu médico antes e conta no formulário. Gestante ou pós-parto recente: só com liberação do obstetra. Dor aguda, tontura, falta de ar fora do normal ou dor no peito: para na hora. Salto incomodou: usa a opção sem impacto.',
+  aviso: 'Teu treino INDIVIDUAL está no app MFIT, montado pela tua ficha. Aqui é a base do desafio, pra dia de viagem ou quando não tiver a ficha à mão. Dor, lesão, hérnia, joelho, coluna, coração, pressão alta ou tratamento: fala com teu médico antes. Gestante ou pós-parto recente: só com liberação do obstetra. Dor aguda, tontura, falta de ar fora do normal ou dor no peito: para na hora. Salto incomodou: usa a opção sem impacto.',
   comoUsar: [
     '3x por semana: A, B, C. 4x por semana: A, B, C, D. Ex.: seg A, ter B, qui C, sáb D.',
     'Dia sem academia: dia de perna = CASA 1. Dia de superior = CASA 2.',
     'Carga: termina cada série com 2 repetições sobrando. Semana 1 aprende, semana 2 sobe a carga, semana 3 a última série de cada exercício vai até 1 sobrando.',
     '8 a 10 mil passos todo dia contam como parte do desafio.',
-    'Aluno com ficha individual vigente segue a ficha dele no MFIT.'
+    'Tua ficha individual no MFIT vem sempre primeiro. Esta base é o plano B.'
   ],
   rotinas: [
     { id: 'A', nome: 'Glúteo e posterior', tempo: '~50 min', itens: [
