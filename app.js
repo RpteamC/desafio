@@ -12,18 +12,20 @@
     { k: 'dieta', ico: '🥗', lbl: 'Segui a dieta', sub: 'Teu plano do WebDiet', pts: 3 },
     { k: 'agua', ico: '💧', lbl: 'Bati a água', sub: 'A meta do teu plano', pts: 1 },
     { k: 'sono', ico: '😴', lbl: 'Dormi 7h', sub: 'Ou mais', pts: 1 },
-    { k: 'zero', ico: '🚫', lbl: 'Dia limpo', sub: 'Zero álcool, açúcar e refeição livre', pts: 2 }
+    { k: 'zero', ico: '🚫', lbl: 'Dia limpo', sub: 'Zero álcool, açúcar e refeição livre', pts: 2 },
+    { k: 'grupo', ico: '💬', lbl: 'Participei do grupo', sub: 'Mandei foto, resposta ou incentivo hoje', pts: 2 }
   ];
+  function essencial(dia) { var w = new Date(dia + 'T12:00:00Z').getUTCDay(); return w === 1 || w === 5; }
   var PTS_FOTO = 2;
   var DIAS_2X = ['2026-11-30', '2026-12-07', '2026-12-14'];
   function pontosDia(c, dia) {
     if (!c) return 0;
     var p = 0;
     ITENS.forEach(function (it) { if (c[it.k]) p += it.pts; });
+    if (c.treino && essencial(dia)) p += 3;
     if (c.foto_path) p += PTS_FOTO;
     return DIAS_2X.indexOf(dia) >= 0 ? p * 2 : p;
   }
-  var MAX_DIA = 12 + PTS_FOTO;
 
   var cfg = window.APP_CONFIG || {};
   var app = document.getElementById('app');
@@ -220,7 +222,7 @@
     var dia = hoje();
     app.innerHTML = topo() + '<div class="loading">Carregando teu dia...</div>';
     ligarSair();
-    Promise.all([carregarMissoes(), rpc('meus_checkins2', { p_id: S.id, p_codigo: S.codigo })])
+    Promise.all([carregarMissoes(), rpc('meus_checkins3', { p_id: S.id, p_codigo: S.codigo })])
       .then(function (res) { desenharHoje(dia, res[0], res[1] || []); })
       .catch(function (e) {
         erroRede(e);
@@ -273,6 +275,7 @@
     h += '<div class="stats" style="margin-top:16px">' +
       '<div class="stat"><b class="accent">' + totalPts + '</b><span>⭐ teus pontos</span></div>' +
       '<div class="stat"><b>' + seq + '</b><span>🔥 dias seguidos</span></div></div>';
+    if (essencial(dia) && !antes && !depois) h += '<div class="card" style="margin-top:12px"><b>🔑 DIA ESSENCIAL</b><div class="small muted" style="margin-top:4px">Segunda e sexta não se falta treino: o treino de força vale +3 extra hoje.</div></div>';
     if (eh2x && !antes && !depois) h += '<div class="card hot" style="margin-top:12px"><b>⚡ HOJE VALE 2X</b><div class="small muted" style="margin-top:4px">Segunda do NÃO SUMA: todo ponto de hoje vale em dobro.</div></div>';
     // calendario
     h += '<div style="margin-top:18px"><h2>Meus dias</h2><div class="cal">';
@@ -297,7 +300,7 @@
       h += '<div class="toggles" style="margin-top:12px">' + ITENS.map(function (it) {
         var on = meu && meu[it.k];
         return '<button type="button" class="tog" data-k="' + it.k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-          '<span class="ico">' + it.ico + '</span><span class="lbl">' + esc(it.lbl) + ' <span class="pts">+' + (it.pts * (eh2x ? 2 : 1)) + '</span><small>' + esc(it.sub) + '</small></span><span class="chk">✓</span></button>';
+          '<span class="ico">' + it.ico + '</span><span class="lbl">' + esc(it.lbl) + ' <span class="pts">+' + ((it.pts + (it.k === 'treino' && essencial(dia) ? 3 : 0)) * (eh2x ? 2 : 1)) + '</span><small>' + esc(it.sub) + '</small></span><span class="chk">✓</span></button>';
       }).join('') + '</div>';
 
       h += '<div style="margin-top:16px" class="stack">';
@@ -359,9 +362,9 @@
           .then(function (r) { if (r.error) throw r.error; return r.data.path; })
         : Promise.resolve(null);
       subir.then(function (path) {
-        return rpc('fazer_checkin2', {
+        return rpc('fazer_checkin3', {
           p_id: S.id, p_codigo: S.codigo, p_dia: dia,
-          p_treino: v.treino, p_cardio: v.cardio, p_dieta: v.dieta, p_agua: v.agua, p_sono: v.sono, p_zero: v.zero,
+          p_treino: v.treino, p_cardio: v.cardio, p_dieta: v.dieta, p_agua: v.agua, p_sono: v.sono, p_zero: v.zero, p_grupo: v.grupo,
           p_foto_path: path, p_legenda: legenda || null
         });
       }).then(function (r) {
@@ -480,7 +483,7 @@
       '<div class="small muted" style="margin-top:6px">Ganha quem MAIS EVOLUIR, não quem emagrecer mais. No dia 21 a equipe compara a tua avaliação do dia 1 com a do dia 21 (medidas, fotos, hábitos) junto com os teus pontos de consistência.</div></div>' +
       '<details class="card" style="margin-top:12px"><summary><b>Como pontua</b></summary><div class="small" style="margin-top:8px">' +
       ITENS.map(function (it) { return it.ico + ' ' + esc(it.lbl) + ': <b>+' + it.pts + '</b>'; }).join('<br>') +
-      '<br>📸 Foto da missão: <b>+' + PTS_FOTO + '</b><br>⚡ Segundas do NÃO SUMA (30/11, 07/12, 14/12): <b>tudo vale 2x</b></div></details>' +
+      '<br>📸 Foto da missão: <b>+' + PTS_FOTO + '</b><br>🔑 Segunda e sexta são dias essenciais: treino de força vale <b>+3 extra</b><br>⚡ Segundas do NÃO SUMA (30/11, 07/12, 14/12): <b>tudo vale 2x</b></div></details>' +
       '<div id="plc" style="margin-top:16px"><div class="loading" style="padding:20vh 0">Carregando placar...</div></div>';
     ligarSair();
     rpc('placar_pontos').then(function (rows) {

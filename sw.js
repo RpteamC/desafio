@@ -1,5 +1,5 @@
 // Service worker simples: rede primeiro, cache como reserva (so arquivos do proprio site).
-var CACHE = 'seca-define-v2';
+var CACHE = 'seca-define-v3';
 var SHELL = ['./', './index.html', './styles.css', './app.js', './treino.js', './config.js', './manifest.json', './icon-192.png'];
 
 self.addEventListener('install', function (e) {
