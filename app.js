@@ -140,6 +140,61 @@
     AVISO = null;
     var el = document.getElementById('aviso'); if (el) el.remove();
   });
+  // ---------- avisos no celular (push) ----------
+  function pushSuportado() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function ehIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent); }
+  function standalone() { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
+  function pushAdiado() { try { return Number(localStorage.getItem('seca_define_push_adiado') || 0) > Date.now(); } catch (e) { return false; } }
+  function cardPush() {
+    if (!cfg.VAPID_PUBLIC || pushAdiado()) return '';
+    if (pushSuportado() && Notification.permission === 'granted' && S && S.push_ok) return '';
+    if (pushSuportado() && Notification.permission === 'denied') return '';
+    if (ehIOS() && !standalone()) {
+      return '<div class="card" style="margin-top:16px"><b>🔔 Quer receber os avisos no celular?</b><div class="small muted" style="margin-top:6px">No iPhone, primeiro coloca o app na Tela de Início: Safari > compartilhar > "Adicionar à Tela de Início". Depois abre por lá e ativa aqui.</div><button class="btn dark" style="margin-top:10px" data-push-depois>Depois</button></div>';
+    }
+    if (!pushSuportado()) return '';
+    return '<div class="card hot" style="margin-top:16px"><b>🔔 Ativa os avisos no celular</b><div class="small muted" style="margin-top:6px">Lembrete de água, treino e missão do dia direto na tela do teu celular. Prometo não encher 😄</div>' +
+      '<div class="row" style="margin-top:10px;gap:8px"><button class="btn" data-push-ativar>Ativar avisos</button><button class="btn dark" data-push-depois>Depois</button></div></div>';
+  }
+  function b64ToU8(s) {
+    var p = '='.repeat((4 - s.length % 4) % 4);
+    var b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/'));
+    var a = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return a;
+  }
+  function ativarPush(btn) {
+    btn.disabled = true; btn.textContent = 'Ativando...';
+    Notification.requestPermission().then(function (perm) {
+      if (perm !== 'granted') throw new Error('negado');
+      return navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; });
+    }).then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (s) {
+        return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(cfg.VAPID_PUBLIC) });
+      });
+    }).then(function (sub) {
+      return rpc('salvar_push', { p_id: S.id, p_codigo: S.codigo, p_sub: sub.toJSON(), p_ua: navigator.userAgent });
+    }).then(function (r) {
+      if (!r || !r.ok) throw new Error('salvar');
+      S.push_ok = true; salvarSessao();
+      toast('Avisos ativados 🔔');
+      render();
+    }).catch(function (e) {
+      console.error(e);
+      toast(String(e && e.message) === 'negado' ? 'Tudo bem! Dá pra ativar depois nos ajustes do celular.' : 'Não deu pra ativar agora. Tenta de novo.');
+      btn.disabled = false; btn.textContent = 'Ativar avisos';
+    });
+  }
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('[data-push-ativar]');
+    if (a) { ativarPush(a); return; }
+    var d = ev.target.closest && ev.target.closest('[data-push-depois]');
+    if (d) {
+      try { localStorage.setItem('seca_define_push_adiado', String(Date.now() + 2 * 86400000)); } catch (e) { /* nada */ }
+      var c = d.closest('.card'); if (c) c.remove();
+    }
+  });
+
   function topo() {
     return (AVISO ? '<div id="aviso" class="aviso"><span>' + esc(AVISO.texto) + '</span><button type="button" data-aviso-ok aria-label="Fechar aviso">OK</button></div>' : '') + '<div class="top"><div class="brand">Seca <b>&amp;</b> Define</div>' +
       '<div class="small muted">' + esc(primeiroNome(S.nome)) + (S.is_staff ? ' · equipe' : '') +
@@ -281,6 +336,8 @@
       if (dia === INICIO) h += '<p class="small" style="margin-top:12px"><span class="pill accent">Hoje: chegada e avaliação física</span></p>';
       else if (dia < TREINOS_COMECAM) h += '<p class="small" style="margin-top:12px"><span class="pill accent">Hoje: organização. Treinos começam seg 30/11</span></p>';
     }
+
+    h += cardPush();
 
     // missao
     if (missao) {
