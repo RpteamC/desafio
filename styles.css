@@ -213,3 +213,14 @@ ul.clean li + li { margin-top: 6px; }
 .termo p, .termo li { color: #dcdcdc; font-size: 15px; }
 .termo ul { padding-left: 18px; margin: 0; }
 .empty { text-align: center; color: var(--muted); padding: 40px 10px; }
+
+/* gamificacao 29/11 */
+.pts { font-size: 12px; font-weight: 800; color: var(--accent); margin-left: 4px; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+.cal .cd { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 6px 2px; text-align: center; min-width: 0; }
+.cal .cd small { display: block; font-size: 10px; color: var(--muted, #999); }
+.cal .cd b { display: block; font-size: 15px; margin-top: 2px; }
+.cal .cd.ok { border-color: var(--accent); }
+.cal .cd.hj { background: var(--accent-soft); border-color: var(--accent); }
+.cal .cd.fut { opacity: .45; }
+.cal .cd i { position: absolute; top: -6px; right: -4px; font-style: normal; font-size: 9px; font-weight: 800; background: var(--accent); color: #fff; border-radius: 99px; padding: 1px 4px; }

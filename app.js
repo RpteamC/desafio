@@ -7,12 +7,23 @@
   var FIM = '2026-12-18';
   var KEY = 'seca_define_sessao_v1';
   var ITENS = [
-    { k: 'treino', ico: '🏋️', lbl: 'Treinei', sub: 'Academia ou casa' },
-    { k: 'dieta', ico: '🥗', lbl: 'Segui a dieta', sub: 'Plano da nutri ou prato montado' },
-    { k: 'agua', ico: '💧', lbl: 'Bati a água', sub: '2 litros ou mais' },
-    { k: 'sono', ico: '😴', lbl: 'Dormi 7h', sub: 'Ou mais' },
-    { k: 'zero', ico: '🚫', lbl: 'Zero álcool, açúcar e refeição livre', sub: 'Dia limpo' }
+    { k: 'treino', ico: '🏋️', lbl: 'Treino de força', sub: 'Teu treino do MFIT', pts: 3 },
+    { k: 'cardio', ico: '🏃', lbl: 'Cardio, esporte ou passos', sub: 'Zona 2, teu esporte ou a meta de passos', pts: 2 },
+    { k: 'dieta', ico: '🥗', lbl: 'Segui a dieta', sub: 'Teu plano do WebDiet', pts: 3 },
+    { k: 'agua', ico: '💧', lbl: 'Bati a água', sub: 'A meta do teu plano', pts: 1 },
+    { k: 'sono', ico: '😴', lbl: 'Dormi 7h', sub: 'Ou mais', pts: 1 },
+    { k: 'zero', ico: '🚫', lbl: 'Dia limpo', sub: 'Zero álcool, açúcar e refeição livre', pts: 2 }
   ];
+  var PTS_FOTO = 2;
+  var DIAS_2X = ['2026-11-30', '2026-12-07', '2026-12-14'];
+  function pontosDia(c, dia) {
+    if (!c) return 0;
+    var p = 0;
+    ITENS.forEach(function (it) { if (c[it.k]) p += it.pts; });
+    if (c.foto_path) p += PTS_FOTO;
+    return DIAS_2X.indexOf(dia) >= 0 ? p * 2 : p;
+  }
+  var MAX_DIA = 12 + PTS_FOTO;
 
   var cfg = window.APP_CONFIG || {};
   var app = document.getElementById('app');
@@ -209,7 +220,7 @@
     var dia = hoje();
     app.innerHTML = topo() + '<div class="loading">Carregando teu dia...</div>';
     ligarSair();
-    Promise.all([carregarMissoes(), rpc('meus_checkins', { p_id: S.id, p_codigo: S.codigo })])
+    Promise.all([carregarMissoes(), rpc('meus_checkins2', { p_id: S.id, p_codigo: S.codigo })])
       .then(function (res) { desenharHoje(dia, res[0], res[1] || []); })
       .catch(function (e) {
         erroRede(e);
@@ -256,9 +267,24 @@
     }
 
     // status
+    var totalPts = 0;
+    cks.forEach(function (c) { if (c.dia >= INICIO && c.dia <= FIM) totalPts += (c.pontos != null ? c.pontos : pontosDia(c, c.dia)); });
+    var eh2x = DIAS_2X.indexOf(dia) >= 0;
     h += '<div class="stats" style="margin-top:16px">' +
-      '<div class="stat"><b class="accent">' + seq + '</b><span>🔥 dias seguidos</span></div>' +
-      '<div class="stat"><b>' + diasFeitos.length + '<span class="muted" style="font-size:16px">/21</span></b><span>check-ins no desafio</span></div></div>';
+      '<div class="stat"><b class="accent">' + totalPts + '</b><span>⭐ teus pontos</span></div>' +
+      '<div class="stat"><b>' + seq + '</b><span>🔥 dias seguidos</span></div></div>';
+    if (eh2x && !antes && !depois) h += '<div class="card hot" style="margin-top:12px"><b>⚡ HOJE VALE 2X</b><div class="small muted" style="margin-top:4px">Segunda do NÃO SUMA: todo ponto de hoje vale em dobro.</div></div>';
+    // calendario
+    h += '<div style="margin-top:18px"><h2>Meus dias</h2><div class="cal">';
+    for (var i = 0; i < 21; i++) {
+      var d = addDias(INICIO, i);
+      var ck = null;
+      cks.forEach(function (c) { if (c.dia === d) ck = c; });
+      var p = ck ? (ck.pontos != null ? ck.pontos : pontosDia(ck, d)) : 0;
+      var fut = d > dia;
+      h += '<div class="cd' + (d === dia ? ' hj' : '') + (fut ? ' fut' : '') + (ck ? ' ok' : '') + '"><small>Dia ' + (i + 1) + '</small><b>' + (fut ? '🔒' : p) + '</b>' + (DIAS_2X.indexOf(d) >= 0 ? '<i>2x</i>' : '') + '</div>';
+    }
+    h += '</div></div>';
 
     // check-in
     if (podeCheckin) {
@@ -271,7 +297,7 @@
       h += '<div class="toggles" style="margin-top:12px">' + ITENS.map(function (it) {
         var on = meu && meu[it.k];
         return '<button type="button" class="tog" data-k="' + it.k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-          '<span class="ico">' + it.ico + '</span><span class="lbl">' + esc(it.lbl) + '<small>' + esc(it.sub) + '</small></span><span class="chk">✓</span></button>';
+          '<span class="ico">' + it.ico + '</span><span class="lbl">' + esc(it.lbl) + ' <span class="pts">+' + (it.pts * (eh2x ? 2 : 1)) + '</span><small>' + esc(it.sub) + '</small></span><span class="chk">✓</span></button>';
       }).join('') + '</div>';
 
       h += '<div style="margin-top:16px" class="stack">';
@@ -280,7 +306,7 @@
           '<p class="small muted">Tua foto de hoje já tá no mural. Mandar outra substitui no mural.</p>';
       }
       h += '<div id="prevBox" class="preview" hidden><img id="prevImg" alt="Prévia da foto"><button type="button" id="prevDel">Tirar</button></div>' +
-        '<label class="photo-pick" id="pick"><input type="file" id="foto" accept="image/*">📸 ' + (meu && meu.foto_path ? 'Trocar foto' : 'Foto pro mural (opcional)') + '</label>' +
+        '<label class="photo-pick" id="pick"><input type="file" id="foto" accept="image/*">📸 ' + (meu && meu.foto_path ? 'Trocar foto' : 'Foto da missão pro mural (+' + (PTS_FOTO * (eh2x ? 2 : 1)) + ' pontos)') + '</label>' +
         '<p class="small muted" style="margin:0">Prato, treino, garrafa, print dos passos. Foto de corpo NÃO.</p>' +
         '<textarea class="input" id="leg" maxlength="280" placeholder="Legenda (opcional)">' + esc(meu && meu.legenda ? meu.legenda : '') + '</textarea>' +
         '<button class="btn" id="salvar">' + (meu ? 'Atualizar check-in' : 'Salvar check-in') + '</button></div>';
@@ -333,9 +359,9 @@
           .then(function (r) { if (r.error) throw r.error; return r.data.path; })
         : Promise.resolve(null);
       subir.then(function (path) {
-        return rpc('fazer_checkin', {
+        return rpc('fazer_checkin2', {
           p_id: S.id, p_codigo: S.codigo, p_dia: dia,
-          p_treino: v.treino, p_dieta: v.dieta, p_agua: v.agua, p_sono: v.sono, p_zero: v.zero,
+          p_treino: v.treino, p_cardio: v.cardio, p_dieta: v.dieta, p_agua: v.agua, p_sono: v.sono, p_zero: v.zero,
           p_foto_path: path, p_legenda: legenda || null
         });
       }).then(function (r) {
@@ -450,23 +476,29 @@
   // PLACAR
   function telaPlacar() {
     app.innerHTML = topo() + '<h1>Placar</h1>' +
-      '<div class="card hot" style="margin-top:14px"><b>🏆 Tem prêmio pra quem não falhar!</b><div class="small muted" style="margin-top:4px">Conta check-in por dia. 🔥 é a sequência atual sem falhar. 📸 é dia com foto.</div></div>' +
+      '<div class="card hot" style="margin-top:14px"><b>🏆 Prêmio: 1 mês de consultoria + camiseta RP TEAM</b>' +
+      '<div class="small muted" style="margin-top:6px">Ganha quem MAIS EVOLUIR, não quem emagrecer mais. No dia 21 a equipe compara a tua avaliação do dia 1 com a do dia 21 (medidas, fotos, hábitos) junto com os teus pontos de consistência.</div></div>' +
+      '<details class="card" style="margin-top:12px"><summary><b>Como pontua</b></summary><div class="small" style="margin-top:8px">' +
+      ITENS.map(function (it) { return it.ico + ' ' + esc(it.lbl) + ': <b>+' + it.pts + '</b>'; }).join('<br>') +
+      '<br>📸 Foto da missão: <b>+' + PTS_FOTO + '</b><br>⚡ Segundas do NÃO SUMA (30/11, 07/12, 14/12): <b>tudo vale 2x</b></div></details>' +
       '<div id="plc" style="margin-top:16px"><div class="loading" style="padding:20vh 0">Carregando placar...</div></div>';
     ligarSair();
-    rpc('placar').then(function (rows) {
+    rpc('placar_pontos').then(function (rows) {
       var el = document.getElementById('plc');
       if (!el) return;
       rows = rows || [];
-      var pos = 0, ult = null;
-      el.innerHTML = '<div class="rank">' + rows.map(function (r, i) {
-        var chave = r.dias_com_checkin + '-' + r.sequencia_atual;
-        if (chave !== ult) { pos = i + 1; ult = chave; }
-        var medal = r.dias_com_checkin > 0 && pos <= 3 ? ['🥇', '🥈', '🥉'][pos - 1] : pos + 'º';
-        var cls = 'rk' + (r.dias_com_checkin > 0 && pos <= 3 ? ' top' + pos : '') + (r.nome === S.nome ? ' eu' : '');
+      var pos = 0, ult = null, minha = null;
+      var html = rows.map(function (r, i) {
+        if (r.pontos !== ult) { pos = i + 1; ult = r.pontos; }
+        if (r.nome === S.nome) minha = pos;
+        var medal = r.pontos > 0 && pos <= 3 ? ['🥇', '🥈', '🥉'][pos - 1] : pos + 'º';
+        var cls = 'rk' + (r.pontos > 0 && pos <= 3 ? ' top' + pos : '') + (r.nome === S.nome ? ' eu' : '');
         return '<div class="' + cls + '"><span class="pos">' + medal + '</span>' +
-          '<span class="nm">' + esc(r.nome) + '<small>🔥 ' + r.sequencia_atual + ' seguidos · 📸 ' + r.dias_com_foto + '</small></span>' +
-          '<span class="num">' + r.dias_com_checkin + '<small>dias</small></span></div>';
-      }).join('') + '</div>';
+          '<span class="nm">' + esc(r.nome) + '<small>🔥 ' + r.sequencia_atual + ' seguidos · ' + r.dias + ' dias</small></span>' +
+          '<span class="num">' + r.pontos + '<small>pts</small></span></div>';
+      }).join('');
+      el.innerHTML = (minha ? '<div class="card done" style="margin-bottom:12px"><span class="big">' + minha + 'º</span><div><b>Tua posição</b><div class="small muted">Cada tarefa marcada te sobe no placar.</div></div></div>' : '') +
+        '<div class="rank">' + html + '</div>';
       if (!rows.length) el.innerHTML = '<div class="empty">Placar abre no primeiro check-in.</div>';
     }).catch(function (e) {
       erroRede(e);
