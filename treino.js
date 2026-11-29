@@ -79,7 +79,7 @@ window.TREINO = {
       'Supino inclinado com halteres 3x10-12 (75s)',
       'Desenvolvimento com halteres 3x10-12 (75s)',
       'Elevação lateral 3x15 (45s)',
-      'Tríceps corda 3x12-15 (45s)',
+      'Tríceps corda 3x12-15 + Tríceps francês com halter 3x12 (bi-set, 45s)',
       'Prancha 3x40s (30s)',
       'Bike 30s forte / 30s leve x8'
     ]},
