@@ -15,6 +15,8 @@
     { k: 'zero', ico: '🚫', lbl: 'Dia limpo', sub: 'Zero álcool, açúcar e refeição livre', pts: 2 },
     { k: 'grupo', ico: '💬', lbl: 'Participei do grupo', sub: 'Mandei foto, resposta ou incentivo hoje', pts: 2 }
   ];
+  var DICA_FOTO = { '2026-11-29': 'Hoje: foto das compras, das marmitas ou da tua organização.' };
+  function dicaFoto(dia) { return DICA_FOTO[dia] || 'A foto que a missão de hoje pede: prato, treino, garrafa, print dos passos.'; }
   function essencial(dia) { var w = new Date(dia + 'T12:00:00Z').getUTCDay(); return w === 1 || w === 5; }
   var PTS_FOTO = 2;
   var DIAS_2X = ['2026-11-30', '2026-12-07', '2026-12-14'];
@@ -309,8 +311,8 @@
           '<p class="small muted">Tua foto de hoje já tá no mural. Mandar outra substitui no mural.</p>';
       }
       h += '<div id="prevBox" class="preview" hidden><img id="prevImg" alt="Prévia da foto"><button type="button" id="prevDel">Tirar</button></div>' +
-        '<label class="photo-pick" id="pick"><input type="file" id="foto" accept="image/*">📸 ' + (meu && meu.foto_path ? 'Trocar foto' : 'Foto da missão pro mural (+' + (PTS_FOTO * (eh2x ? 2 : 1)) + ' pontos)') + '</label>' +
-        '<p class="small muted" style="margin:0">Prato, treino, garrafa, print dos passos. Foto de corpo NÃO.</p>' +
+        '<label class="photo-pick" id="pick"><input type="file" id="foto" accept="image/*">📸 ' + (meu && meu.foto_path ? 'Trocar foto' : (dia === '2026-11-29' ? 'Foto das compras, marmitas ou organização (+' : 'Foto da missão pro mural (+') + (PTS_FOTO * (eh2x ? 2 : 1)) + ' pontos)') + '</label>' +
+        '<p class="small muted" style="margin:0">' + esc(dicaFoto(dia)) + ' Foto de corpo NÃO.</p>' +
         '<textarea class="input" id="leg" maxlength="280" placeholder="Legenda (opcional)">' + esc(meu && meu.legenda ? meu.legenda : '') + '</textarea>' +
         '<button class="btn" id="salvar">' + (meu ? 'Atualizar check-in' : 'Salvar check-in') + '</button></div>';
     } else if (depois) {
