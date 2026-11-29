@@ -122,8 +122,26 @@
     render();
   });
 
+  var AVISO = null;
+  function avisoFechado(id) { try { return localStorage.getItem('seca_define_aviso_ok') === String(id); } catch (e) { return false; } }
+  function carregarAviso() {
+    rpc('aviso_atual').then(function (r) {
+      var a = r && r[0];
+      var novo = a && !avisoFechado(a.id) ? a : null;
+      var mudou = (novo && novo.id) !== (AVISO && AVISO.id);
+      AVISO = novo;
+      if (mudou && S && S.aceite) render();
+    }).catch(function () { /* sem aviso */ });
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-aviso-ok]');
+    if (!b || !AVISO) return;
+    try { localStorage.setItem('seca_define_aviso_ok', String(AVISO.id)); } catch (e) { /* nada */ }
+    AVISO = null;
+    var el = document.getElementById('aviso'); if (el) el.remove();
+  });
   function topo() {
-    return '<div class="top"><div class="brand">Seca <b>&amp;</b> Define</div>' +
+    return (AVISO ? '<div id="aviso" class="aviso"><span>' + esc(AVISO.texto) + '</span><button type="button" data-aviso-ok aria-label="Fechar aviso">OK</button></div>' : '') + '<div class="top"><div class="brand">Seca <b>&amp;</b> Define</div>' +
       '<div class="small muted">' + esc(primeiroNome(S.nome)) + (S.is_staff ? ' · equipe' : '') +
       ' · <button class="link-btn" data-sair>Sair</button></div></div>';
   }
@@ -581,6 +599,8 @@
     S = store.get();
     if (S && (!S.id || !S.codigo)) S = null;
     render();
+    carregarAviso();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) carregarAviso(); });
     // revalida a sessao em segundo plano (codigo trocado = sai)
     if (S && S.ident) {
       rpc('login', { p_telefone: S.ident, p_codigo: S.codigo }).then(function (rows) {
