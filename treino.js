@@ -71,6 +71,69 @@ window.TREINO = {
       'Circuito 3 voltas 40/20: burpee (ou sem salto), polichinelo'
     ]}
   ],
+  homens: ['anderson', 'leonardo', 'william', 'vinicius', 'guilherme', 'gilvan', 'marcos', 'rafael', 'mateus'],
+  rotinasMasc: [
+    { id: 'A', nome: 'Peito, ombro e tríceps', tempo: '~50 min', itens: [
+      'Esteira 5 min',
+      'Supino reto (barra ou halter) 4x8-10 (90s)',
+      'Supino inclinado com halteres 3x10-12 (75s)',
+      'Desenvolvimento com halteres 3x10-12 (75s)',
+      'Elevação lateral 3x15 (45s)',
+      'Tríceps corda 3x12-15 (45s)',
+      'Prancha 3x40s (30s)',
+      'Bike 30s forte / 30s leve x8'
+    ]},
+    { id: 'B', nome: 'Costas e bíceps', tempo: '~50 min', itens: [
+      'Esteira 5 min',
+      'Puxada alta 4x10 (75s)',
+      'Remada baixa ou curvada 4x10 (75s)',
+      'Remada unilateral com halter 3x12 cada (60s)',
+      'Crucifixo inverso 3x15 (45s)',
+      'Rosca direta 3x12 + Rosca martelo 3x12 (bi-set)',
+      'Abdominal infra 3x12',
+      'Esteira inclinada 10 min'
+    ]},
+    { id: 'C', nome: 'Pernas e abdômen', tempo: '~55 min', itens: [
+      'Bike 5 min',
+      'Agachamento livre ou goblet 4x8-10 (90s)',
+      'Leg press 45 3x12 (75s)',
+      'Stiff com halteres 3x10-12 (75s)',
+      'Cadeira extensora 3x15 (45s)',
+      'Mesa flexora 3x12 (60s)',
+      'Panturrilha em pé 4x15 (45s)',
+      'Abdominal supra 3x15'
+    ]},
+    { id: 'D', nome: 'Full body + HIIT (4º dia)', tempo: '~45 min', itens: [
+      'Esteira 5 min',
+      'Levantamento terra romeno 3x10',
+      'Supino com halteres 3x12',
+      'Remada baixa 3x12',
+      'Afundo alternado 3x10 cada',
+      'Circuito 4 voltas (40s faz / 20s descansa): burpee, agachamento com salto, escalador, polichinelo',
+      'Sem impacto: burpee sem salto, agachamento rápido, escalador lento no banco, polichinelo sem salto',
+      'Esteira inclinada 10 min'
+    ]},
+    { id: 'CASA 1', nome: 'Pernas em casa', tempo: '~35-40 min', obs: 'Peso do corpo, halter ou mochila.', itens: [
+      'Polichinelo 3 min',
+      'Agachamento 4x20',
+      'Afundo alternado 3x12 cada',
+      'Stiff com halter ou mochila 3x15',
+      'Elevação de quadril 3x15',
+      'Panturrilha 4x20',
+      'Prancha 3x40s',
+      'Circuito 3 voltas 40/20: agachamento com salto (ou rápido), escalador'
+    ]},
+    { id: 'CASA 2', nome: 'Superiores e core em casa', tempo: '~35 min', itens: [
+      'Polichinelo 3 min',
+      'Flexão 4x máximo menos 2',
+      'Remada curvada com mochila ou halter 4x12',
+      'Desenvolvimento com halter ou garrafa 3x12',
+      'Tríceps no banco ou cadeira 3x12',
+      'Rosca com mochila ou halter 3x12',
+      'Dead bug 3x10 + Prancha lateral 3x30s cada',
+      'Circuito 3 voltas 40/20: burpee (ou sem salto), polichinelo'
+    ]}
+  ],
   links: {
     mfit: 'https://www.mfitpersonal.com.br',
     webdiet: 'https://pt.webdiet.com.br'

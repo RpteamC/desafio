@@ -426,15 +426,21 @@
   // TREINO
   function telaTreino() {
     var T = window.TREINO || { rotinas: [], comoUsar: [], links: {} };
+    var pk = 'seca_define_perfil';
+    var perfil = null;
+    try { perfil = localStorage.getItem(pk); } catch (e) { /* nada */ }
+    if (!perfil) perfil = (T.homens || []).indexOf(primeiroNome(S.nome).toLowerCase()) >= 0 ? 'm' : 'f';
+    var rots = perfil === 'm' && T.rotinasMasc ? T.rotinasMasc : T.rotinas;
     var h = topo() +
-      '<h1>Treino</h1><p class="muted" style="margin-top:6px">A rotina do desafio tá no MFIT. Aqui é o resumo pra consultar rápido.</p>' +
+      '<h1>Treino</h1><p class="muted" style="margin-top:6px">Teu treino INDIVIDUAL tá no MFIT. Aqui é a base do desafio (plano B).</p>' +
       '<div class="row" style="margin:16px 0">' +
       '<a class="btn" href="' + esc(T.links.mfit) + '" target="_blank" rel="noopener">Abrir no MFIT</a>' +
       '<a class="btn dark" href="' + esc(T.links.webdiet) + '" target="_blank" rel="noopener">Minha dieta no WebDiet</a></div>' +
       '<div class="card"><div class="tag">Como usar</div><ul class="clean">' +
       T.comoUsar.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="row" style="margin-top:16px;gap:8px"><button class="btn' + (perfil === 'f' ? '' : ' dark') + '" data-perfil="f">Base feminina</button><button class="btn' + (perfil === 'm' ? '' : ' dark') + '" data-perfil="m">Base masculina</button></div>' +
       '<div style="margin-top:16px">' +
-      T.rotinas.map(function (r, i) {
+      rots.map(function (r, i) {
         return '<details class="rot"' + (i === 0 ? ' open' : '') + '><summary><span class="letra">' + esc(r.id) + '</span>' +
           '<span><b>' + esc(r.nome) + '</b><br><span class="small muted">' + esc(r.tempo) + (r.obs ? ' · ' + esc(r.obs) : '') + '</span></span>' +
           '<span class="seta">›</span></summary><ol>' +
@@ -443,6 +449,12 @@
       '<div class="card" style="margin-top:16px;border-color:#3a2a26"><div class="tag">Atenção</div><p class="small" style="color:#ddd;margin:0">' + esc(T.aviso) + '</p></div>';
     app.innerHTML = h;
     ligarSair();
+    app.querySelectorAll('[data-perfil]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        try { localStorage.setItem(pk, b.getAttribute('data-perfil')); } catch (e) { /* nada */ }
+        telaTreino();
+      });
+    });
   }
 
   // MURAL
